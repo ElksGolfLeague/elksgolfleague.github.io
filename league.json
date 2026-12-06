@@ -333,7 +333,8 @@
      "gross": 5
     },
     "t10": {
-     "slot": "makeup"
+     "slot": "makeup",
+     "gross": 7
     },
     "t11": {
      "slot": "9:00 AM",
@@ -354,7 +355,8 @@
      "gross": 4
     },
     "t3": {
-     "slot": "makeup"
+     "slot": "makeup",
+     "gross": -1
     },
     "t4": {
      "slot": "1:00 PM",
@@ -381,7 +383,8 @@
    "entries": {
     "t1": {
      "slot": "11:00 AM",
-     "pos": 0
+     "pos": 0,
+     "gross": 0
     },
     "t6": {
      "slot": "makeup"
@@ -391,18 +394,22 @@
     },
     "t4": {
      "slot": "11:00 AM",
-     "pos": 1
+     "pos": 1,
+     "gross": 9
     },
     "t3": {
-     "slot": "makeup"
+     "slot": "makeup",
+     "gross": -3
     },
     "t2": {
      "slot": "9:00 AM",
-     "pos": 1
+     "pos": 1,
+     "gross": 8
     },
     "t7": {
      "slot": "9:00 AM",
-     "pos": 0
+     "pos": 0,
+     "gross": 13
     },
     "t12": {
      "slot": "1:00 PM",
@@ -410,19 +417,23 @@
     },
     "t5": {
      "slot": "9:00 AM",
-     "pos": 3
+     "pos": 3,
+     "gross": 0
     },
     "t10": {
      "slot": "11:00 AM",
-     "pos": 3
+     "pos": 3,
+     "gross": 8
     },
     "t9": {
      "slot": "9:00 AM",
-     "pos": 2
+     "pos": 2,
+     "gross": 7
     },
     "t8": {
      "slot": "11:00 AM",
-     "pos": 2
+     "pos": 2,
+     "gross": 10
     }
    }
   },
