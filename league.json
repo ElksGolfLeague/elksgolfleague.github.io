@@ -478,16 +478,15 @@
      "pos": 1
     },
     "t9": {
-     "slot": "11:00 AM",
-     "pos": 0
+     "slot": "makeup"
     },
     "t2": {
      "slot": "9:00 AM",
      "pos": 0
     },
     "t7": {
-     "slot": "9:00 AM",
-     "pos": 3
+     "slot": "11:00 AM",
+     "pos": 0
     },
     "t12": {
      "slot": "1:00 PM",
