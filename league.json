@@ -119,7 +119,7 @@
   },
   {
    "id": "c5",
-   "name": "Course 5"
+   "name": "Mammoth Dunes"
   },
   {
    "id": "c6",
@@ -342,7 +342,8 @@
     },
     "t12": {
      "slot": "1:00 PM",
-     "pos": 3
+     "pos": 3,
+     "gross": 9
     },
     "t1": {
      "slot": "9:00 AM",
@@ -387,7 +388,8 @@
      "gross": 0
     },
     "t6": {
-     "slot": "makeup"
+     "slot": "makeup",
+     "gross": 2
     },
     "t11": {
      "slot": "makeup"
@@ -413,7 +415,8 @@
     },
     "t12": {
      "slot": "1:00 PM",
-     "pos": 1
+     "pos": 1,
+     "gross": 9
     },
     "t5": {
      "slot": "9:00 AM",
@@ -447,14 +450,16 @@
    "entries": {
     "t5": {
      "slot": "11:00 AM",
-     "pos": 3
+     "pos": 3,
+     "gross": -3
     },
     "t10": {
      "slot": "makeup"
     },
     "t3": {
      "slot": "11:00 AM",
-     "pos": 2
+     "pos": 2,
+     "gross": -7
     },
     "t8": {
      "slot": "1:00 PM",
@@ -462,11 +467,13 @@
     },
     "t1": {
      "slot": "9:00 AM",
-     "pos": 2
+     "pos": 2,
+     "gross": -1
     },
     "t6": {
      "slot": "9:00 AM",
-     "pos": 1
+     "pos": 1,
+     "gross": 1
     },
     "t11": {
      "slot": "1:00 PM",
@@ -474,18 +481,21 @@
     },
     "t4": {
      "slot": "11:00 AM",
-     "pos": 1
+     "pos": 1,
+     "gross": 2
     },
     "t9": {
      "slot": "makeup"
     },
     "t2": {
      "slot": "9:00 AM",
-     "pos": 0
+     "pos": 0,
+     "gross": -1
     },
     "t7": {
      "slot": "11:00 AM",
-     "pos": 0
+     "pos": 0,
+     "gross": 5
     },
     "t12": {
      "slot": "1:00 PM",
