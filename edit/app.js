@@ -37,7 +37,7 @@
   function todayIso() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function team(id) { for (var i = 0; i < draft.teams.length; i++) if (draft.teams[i].id === id) return draft.teams[i]; return null; }
   function hasGross(e) { return e && e.gross !== undefined && e.gross !== null && e.gross !== '' && !isNaN(Number(e.gross)); }
-  function netOf(e) { return Number(e.gross) - (e.hcp === '' || e.hcp == null ? 0 : Number(e.hcp)); }
+  function netOf(e) { return Number(e.gross) + (e.hcp === '' || e.hcp == null ? 0 : Number(e.hcp)); }
   function fmtNum(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1); }
   function isActive(t) { return !!t && t.active !== false; }
   function label(t) { if (!t) return 'Unknown team'; var n = (t.name || '').trim(), p = (t.players || '').trim(); return n && p ? n + ' - ' + p : (n || p || t.id); }

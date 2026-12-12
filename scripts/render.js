@@ -29,7 +29,7 @@ function teamName(st, id) { return teamLabel(team(st, id)); }
 function teamCell(st, id) { return teamHtml(team(st, id)); }
 function courseName(st, id) { const c = st.courses.find(c => c.id === id); return c ? c.name : 'Course TBD'; }
 function hasGross(e) { return !!e && e.gross !== undefined && e.gross !== null && e.gross !== '' && !isNaN(Number(e.gross)); }
-function netOf(e) { return Number(e.gross) - (e.hcp === '' || e.hcp == null ? 0 : Number(e.hcp)); }
+function netOf(e) { return Number(e.gross) + (e.hcp === '' || e.hcp == null ? 0 : Number(e.hcp)); }
 function fmtPar(n) { n = Number(n); if (n === 0) return 'E'; const s = Number.isInteger(n) ? String(Math.abs(n)) : Math.abs(n).toFixed(1); return (n > 0 ? '+' : '-') + s; }
 function fmtNum(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1); }
 
@@ -263,7 +263,7 @@ function renderWeekCard(st, w) {
   if (scored.length) {
     scored.sort((a, b) => netOf(w.entries[a]) - netOf(w.entries[b]));
     h += '<div class="scores"><table><thead><tr><th>Scores</th><th class="num">Gross</th><th class="num">Hcp</th><th class="num">Net</th></tr></thead><tbody>';
-    for (const id of scored) { const e = w.entries[id]; h += `<tr><td>${teamCell(st, id)}</td><td class="num">${fmtPar(Number(e.gross))}</td><td class="num">${fmtNum(Number(e.hcp || 0))}</td><td class="num">${fmtPar(netOf(e))}</td></tr>`; }
+    for (const id of scored) { const e = w.entries[id]; h += `<tr><td>${teamCell(st, id)}</td><td class="num">${fmtPar(Number(e.gross))}</td><td class="num">${Number(e.hcp || 0) > 0 ? '+' : ''}${fmtNum(Number(e.hcp || 0))}</td><td class="num">${fmtPar(netOf(e))}</td></tr>`; }
     h += '</tbody></table></div>';
   }
   if (w.note) h += `<div class="weeknote">${esc(w.note)}</div>`;
