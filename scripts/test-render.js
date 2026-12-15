@@ -80,3 +80,14 @@ wf.fills = [{ slot: '1:00 PM', pos: 2, team: 't12', note: 'Nov 7 makeup' }];
 const hf = renderPublic(sf); const cf = hf.slice(hf.indexOf('<h3>Sat, Nov 14</h3>')); const onef = cf.slice(cf.indexOf('1:00 PM'), cf.indexOf('</ul>', cf.indexOf('1:00 PM')));
 ok('a makeup fill takes its place in another week and is labelled', onef.includes('(Nov 7 makeup)') && (onef.match(/openspot/g) || []).length === 1);
 process.exitCode = fails ? 1 : 0;
+// prize race: one category per team, same-place conflict goes to Gross unless Net gives fewer ties
+{
+  const { prizeRace } = require('./render.js');
+  const mk = (rows) => ({ league: live.league, courses: live.courses, teams: rows.map((r, i) => ({ id: 'p' + i, name: 'T' + i, players: '', hcp: r[1], active: true })),
+    weeks: [{ id: 'w1', n: 1, date: '2026-11-07', courseId: 'c1', entries: Object.fromEntries(rows.map((r, i) => ['p' + i, { slot: '9:00 AM', pos: 0, gross: r[0], hcp: r[1] }])) }] });
+  // p0 best gross AND best net; p1..p5 spread so no ties either way
+  const pr = prizeRace(mk([[-10, 0], [-5, 3], [-3, 0], [0, -2], [5, -9], [8, -6], [12, 0]]));
+  const ids = l => l.map(x => x && x.team.id).join(',');
+  ok('prize race: a team wins only one category, same-place goes to Gross', pr.g[0].team.id === 'p0' && pr.g[1].team.id === 'p1' && !pr.g.some(x => pr.n.includes(x)) && pr.n[0].team.id === 'p4');
+  process.exitCode = fails ? 1 : 0;
+}

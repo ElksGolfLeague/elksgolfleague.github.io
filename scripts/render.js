@@ -52,6 +52,55 @@ function standings(st) {
   return rows;
 }
 
+// Prize race: top 3 Gross and top 3 Net. A team can win only one category: a team placing in both
+// keeps its better place and the next team moves up in the other. When a team holds the SAME place in
+// both, it goes to Gross unless sending it to Net leaves fewer tied places. Recomputed on every build.
+const PRIZE_PLACES = 3;
+function prizeRace(st) {
+  const rows = standings(st).filter(x => x.rounds > 0);
+  const byName = (a, b) => teamLabel(a.team).localeCompare(teamLabel(b.team));
+  const G = rows.slice().sort((a, b) => (a.gross - b.gross) || (a.net - b.net) || (b.rounds - a.rounds) || byName(a, b));
+  const N = rows; // standings order = Net
+  const options = [];
+  (function go(level, g, n, taken) {
+    if (level === PRIZE_PLACES) { options.push({ g, n, taken }); return; }
+    const gc = G.find(x => !taken.has(x.team.id)), nc = N.find(x => !taken.has(x.team.id));
+    if (!gc && !nc) { options.push({ g, n, taken }); return; }
+    const next = (gPick, cat) => {
+      const t = new Set(taken); if (gPick) t.add(gPick.team.id);
+      const other = (cat === 'g' ? N : G).find(x => !t.has(x.team.id));
+      if (other) t.add(other.team.id);
+      return cat === 'g' ? go(level + 1, [...g, gPick], [...n, other], t) : go(level + 1, [...g, other], [...n, gPick], t);
+    };
+    if (gc && nc && gc === nc) { next(gc, 'g'); next(nc, 'n'); }   // same place in both: try Gross first, then Net
+    else if (gc) next(gc, 'g'); else next(nc, 'n');
+  })(0, [], [], new Set());
+  const score = { g: x => x.gross, n: x => x.net };
+  const tiedFlags = (list, order, otherList, key) => {
+    const others = new Set(otherList.filter(Boolean).map(x => x.team.id));
+    const pool = order.filter(x => !others.has(x.team.id));
+    return list.map((x, i) => !!x && pool.some((y, j) => j !== i && Math.abs(j - i) === 1 && score[key](y) === score[key](x)));
+  };
+  let best = null;
+  for (const o of options) {
+    const tg = tiedFlags(o.g, G, o.n, 'g'), tn = tiedFlags(o.n, N, o.g, 'n');
+    const ties = tg.filter(Boolean).length + tn.filter(Boolean).length;
+    if (!best || ties < best.ties) best = { ...o, tg, tn, ties };
+  }
+  return best;
+}
+function renderPrizes(st) {
+  const p = prizeRace(st); if (!p) return '';
+  const cell = (x, tied, val, otherCat) => !x ? '<td class="pl">&ndash;</td>' :
+    `<td>${teamHtml(x.team)} <b>${fmtPar(val(x))}</b>${tied ? ' <span class="pl">(tied)</span>' : ''}${x.rounds < maxRounds ? ` <span class="pl">${x.rounds} rounds</span>` : ''}</td>`;
+  const maxRounds = Math.max(...standings(st).map(x => x.rounds));
+  const place = ['1st', '2nd', '3rd'];
+  let h = '<section class="prizes"><h2>Prizes if the season ended today</h2><div class="tablebox"><table><thead><tr><th></th><th>Gross</th><th>Net <small>(gross + Hcp)</small></th></tr></thead><tbody>';
+  for (let i = 0; i < PRIZE_PLACES; i++) h += `<tr><td class="rank">${place[i]}</td>${cell(p.g[i], p.tg[i], x => x.gross)}${cell(p.n[i], p.tn[i], x => x.net)}</tr>`;
+  h += '</tbody></table></div><p class="note">A team can win only one category. A team that places in both keeps its better place, and the next team moves up in the other. If a team holds the same place in both, it takes Gross, unless taking Net leaves fewer ties. A tied score is broken by the other score (Net ties by Gross, Gross ties by Net). Updates as scores come in; teams with makeups still to play show their rounds.</p></section>';
+  return h;
+}
+
 function slotsOf(w, st) {
   const out = {};
   for (const s of SLOTS) out[s] = [];
@@ -291,6 +340,7 @@ function renderPublic(st, opts = {}) {
   h += `<header class="top"><div class="eyebrow">${esc(L.season)}</div><h1>${esc(L.name)}</h1><div class="meta">${esc(subtitle)}</div></header>`;
 
   const sortTh = (key, label, cls, dir) => `<th class="${cls}" aria-sort="${key === 'rank' ? 'ascending' : 'none'}"><button type="button" data-sort="${key}" data-dir="${dir}">${label}<span class="arrow" aria-hidden="true"></span></button></th>`;
+  if (anyRounds) h += renderPrizes(st);
   h += '<section><h2>Standings</h2><div class="tablebox"><table id="standings"><thead><tr>' +
     sortTh('rank', '#', 'rank', 'asc') + sortTh('team', 'Team', '', 'asc') + sortTh('rounds', 'Rounds', 'num', 'desc') +
     sortTh('gross', 'Gross', 'num', 'asc') + sortTh('hcp', 'Hcp<br><small>per round (total)</small>', 'num', 'asc') + sortTh('net', 'Net<br><small>gross + Hcp</small>', 'num', 'asc') +
@@ -323,4 +373,4 @@ function renderPublic(st, opts = {}) {
   return h;
 }
 
-module.exports = { fmtPar, renderPublic, standings, slotsOf, cellsOf, pairsOf, SLOTS };
+module.exports = { prizeRace, fmtPar, renderPublic, standings, slotsOf, cellsOf, pairsOf, SLOTS };
