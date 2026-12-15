@@ -293,21 +293,22 @@ function renderPublic(st, opts = {}) {
   const sortTh = (key, label, cls, dir) => `<th class="${cls}" aria-sort="${key === 'rank' ? 'ascending' : 'none'}"><button type="button" data-sort="${key}" data-dir="${dir}">${label}<span class="arrow" aria-hidden="true"></span></button></th>`;
   h += '<section><h2>Standings</h2><div class="tablebox"><table id="standings"><thead><tr>' +
     sortTh('rank', '#', 'rank', 'asc') + sortTh('team', 'Team', '', 'asc') + sortTh('rounds', 'Rounds', 'num', 'desc') +
-    sortTh('gross', 'Overall (gross)', 'num', 'asc') + sortTh('net', 'Handicap (net)', 'num', 'asc') + sortTh('avg', 'Avg gross', 'num', 'asc') +
+    sortTh('gross', 'Gross', 'num', 'asc') + sortTh('hcp', 'Hcp<br><small>per round (total)</small>', 'num', 'asc') + sortTh('net', 'Net<br><small>gross + Hcp</small>', 'num', 'asc') +
     '</tr></thead><tbody>';
   rows.forEach((r, i) => {
     const played = r.rounds > 0, v = x => (played ? x : '');
+    const sg = n => (n > 0 ? '+' : '') + fmtNum(n), per = Number(r.team.hcp || 0), tot = r.net - r.gross;
     h += `<tr${played && i === 0 ? ' class="lead"' : ''}>` +
       `<td class="rank" data-v="${i}">${played ? i + 1 : '&ndash;'}</td>` +
       `<td data-v="${esc(teamLabel(r.team).toLowerCase())}">${teamHtml(r.team)}</td>` +
       `<td class="num" data-v="${r.rounds}">${r.rounds}</td>` +
       `<td class="num" data-v="${v(r.gross)}">${played ? fmtPar(r.gross) : '&ndash;'}</td>` +
-      `<td class="num" data-v="${v(r.net)}">${played ? fmtPar(r.net) : '&ndash;'}</td>` +
-      `<td class="num" data-v="${v((r.gross / Math.max(r.rounds, 1)).toFixed(2))}">${played ? fmtPar(Math.round(r.gross / r.rounds * 10) / 10) : '&ndash;'}</td></tr>`;
+      `<td class="num" data-v="${v(tot)}">${played ? `${sg(per)} <span class="pl">(${sg(tot)})</span>` : sg(per)}</td>` +
+      `<td class="num" data-v="${v(r.net)}"><b>${played ? fmtPar(r.net) : '&ndash;'}</b></td></tr>`;
   });
   h += '</tbody></table></div>';
   h += renderByWeek(st, rows);
-  h += `<p class="note">${anyRounds ? 'Ranked by handicap (net) total, lowest first. Tap a column heading to sort by it.' : 'No scores posted yet. Standings fill in after the first round.'} ${esc(L.hcpRule)}</p></section>`;
+  h += `<p class="note">${anyRounds ? 'Ranked by Net (gross plus the handicap for every round played), lowest first. Tap a column heading to sort by it.' : 'No scores posted yet. Standings fill in after the first round.'} ${esc(L.hcpRule)}</p></section>`;
 
   const active = activeTeams(st).slice().sort((a, b) => teamLabel(a).localeCompare(teamLabel(b)));
   h += '<section><h2>Schedule</h2>';
